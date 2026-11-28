@@ -1,7 +1,17 @@
 import math
+from dataclasses import dataclass
 
 from spektr.language.parser import parse
-from spektr.language.tokenizer import Event, Group, NoteNode, RestNode, tokenize
+from spektr.language.tokenizer import Group, NoteNode, RestNode, tokenize
+
+
+@dataclass
+class Event:
+    """An event with pitch, start time and duration."""
+
+    pitch: str
+    start: float
+    duration: float
 
 
 def _resolve_into(group: Group, start: float, duration: float, events: list[Event]) -> None:

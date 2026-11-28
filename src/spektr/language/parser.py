@@ -1,18 +1,38 @@
 # ruff: noqa: PLR0912, C901, PLR0915
 # TODO(rob-carruthers): Fully document language
+from __future__ import annotations
+
+from dataclasses import dataclass, field
 
 from spektr.language.tokenizer import (
     CloseGroupToken,
-    Group,
-    NoteNode,
     NoteToken,
     OpenGroupToken,
     RepeatToken,
-    RestNode,
     RestToken,
     TieToken,
     Token,
 )
+
+
+@dataclass
+class NoteNode:
+    """A note node in the syntax tree."""
+
+    pitch: str
+    tie_to_prev: bool = False
+
+
+@dataclass
+class RestNode:
+    """A rest node in the syntax tree."""
+
+
+@dataclass
+class Group:
+    """A group of nodes."""
+
+    children: list[NoteNode | Group | RestNode] = field(default_factory=list)
 
 
 def parse(tokens: list[Token]) -> Group:

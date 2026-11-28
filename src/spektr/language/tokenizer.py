@@ -1,7 +1,6 @@
 # ruff: noqa: C901, PLR0912
-from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 
 @dataclass
@@ -50,35 +49,6 @@ class CloseGroupToken(Token):
 @dataclass
 class TieToken(Token):
     """Token representing a tied note."""
-
-
-@dataclass
-class NoteNode:
-    """A note node in the syntax tree."""
-
-    pitch: str
-    tie_to_prev: bool = False
-
-
-@dataclass
-class RestNode:
-    """A rest node in the syntax tree."""
-
-
-@dataclass
-class Group:
-    """A group of nodes."""
-
-    children: list[NoteNode | Group | RestNode] = field(default_factory=list)
-
-
-@dataclass
-class Event:
-    """An event with pitch, start time and duration."""
-
-    pitch: str
-    start: float
-    duration: float
 
 
 def tokenize(pattern: str) -> list[Token]:
