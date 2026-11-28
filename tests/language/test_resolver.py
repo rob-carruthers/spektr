@@ -1,7 +1,7 @@
 import pytest
 
 from spektr.language import make_events
-from spektr.language.tokenizer import Event
+from spektr.language.resolver import Event
 
 
 def test_resolve_empty_group() -> None:

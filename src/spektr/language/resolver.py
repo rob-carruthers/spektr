@@ -1,8 +1,8 @@
 import math
 from dataclasses import dataclass
 
-from spektr.language.parser import parse
-from spektr.language.tokenizer import Group, NoteNode, RestNode, tokenize
+from spektr.language.parser import Group, NoteNode, RestNode, parse
+from spektr.language.tokenizer import tokenize
 
 
 @dataclass

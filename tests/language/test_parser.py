@@ -1,13 +1,7 @@
 import pytest
 
-from spektr.language.parser import parse
-from spektr.language.tokenizer import (
-    Group,
-    NoteNode,
-    RestNode,
-    Token,
-    tokenize,
-)
+from spektr.language.parser import Group, NoteNode, RestNode, parse
+from spektr.language.tokenizer import Token, tokenize
 
 
 def test_parse_note() -> None:
