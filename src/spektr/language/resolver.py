@@ -1,0 +1,55 @@
+import math
+
+from spektr.language.parser import parse
+from spektr.language.tokenizer import Event, Group, NoteNode, RestNode, tokenize
+
+
+def _resolve_into(group: Group, start: float, duration: float, events: list[Event]) -> None:
+    if not group.children:
+        return
+
+    child_dur = duration / len(group.children)
+    current_position = start
+    for item in group.children:
+        match item:
+            case Group():
+                _resolve_into(item, current_position, child_dur, events)
+            case NoteNode():
+                if item.tie_to_prev:
+                    if not events:
+                        msg = "Cannot tie note without preceding event"
+                        raise ValueError(msg)
+
+                    previous = events[-1]
+
+                    if item.pitch != previous.pitch:
+                        msg = "Note can only be tied to another note of the same pitch"
+                        raise ValueError(msg)
+
+                    if not math.isclose(previous.start + previous.duration, current_position):
+                        msg = "Cannot tie notes across a rhythmic gap"
+                        raise ValueError(msg)
+
+                    previous.duration += child_dur
+                else:
+                    events.append(Event(item.pitch, current_position, child_dur))
+            case RestNode():
+                pass
+            case _:
+                raise TypeError
+
+        current_position += child_dur
+
+
+def resolve_rhythm(group: Group, start: float, duration: float) -> list[Event]:
+    """Resolve a (possibly nested) Group of nodes into events with rhythm/duration data."""
+    events: list[Event] = []
+    _resolve_into(group, start, duration, events)
+    return events
+
+
+def make_events(pattern: str, start: float, pattern_duration: float) -> list[Event]:
+    """Make a resolved list of Events from a string pattern."""
+    tokens = tokenize(pattern)
+    parsed = parse(tokens)
+    return resolve_rhythm(parsed, start, pattern_duration)
