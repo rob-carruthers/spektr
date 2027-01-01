@@ -1,3 +1,5 @@
+"""Parser for language."""
+
 # ruff: noqa: PLR0912, C901, PLR0915
 # TODO(rob-carruthers): Fully document language
 from __future__ import annotations

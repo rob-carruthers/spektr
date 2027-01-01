@@ -1,3 +1,5 @@
+"""Rhythm resolver for language."""
+
 import math
 from dataclasses import dataclass
 

@@ -1,3 +1,4 @@
+"""Tokenizer for language."""
 # ruff: noqa: C901, PLR0912
 
 from dataclasses import dataclass
