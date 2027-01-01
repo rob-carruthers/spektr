@@ -1,7 +1,8 @@
 import pytest
 
 from spektr.language import make_events
-from spektr.language.resolver import Event
+from spektr.language.resolver import Event, make_pitched_events, resolve_event_pitches
+from spektr.music.pitch import Pitch
 
 
 def test_resolve_empty_group() -> None:
@@ -42,3 +43,29 @@ def test_resolve_rest() -> None:
 def test_resolve_fails_on_invalid_group() -> None:
     with pytest.raises(ValueError, match="Cannot tie notes across a rhythmic gap"):
         make_events("C ~ [] C", 0.0, 1.0)
+
+
+def test_resolve_event_pitches() -> None:
+    events = [
+        Event("C", 0.0, 0.5),
+        Event("D'", 0.5, 0.5),
+        Event("E", 1.0, 0.5),
+    ]
+
+    resolved_events = resolve_event_pitches(events)
+
+    assert resolved_events[0].pitch == Pitch("C", 0, 4)
+    assert resolved_events[1].pitch == Pitch("D", 0, 5)
+    assert resolved_events[2].pitch == Pitch("E", 0, 5)
+    assert [e.start for e in resolved_events] == [0.0, 0.5, 1.0]
+    assert [e.duration for e in resolved_events] == [0.5, 0.5, 0.5]
+
+
+def test_make_pitched_events() -> None:
+    pattern = "C#4 [C' Cb,]"
+    events = make_pitched_events(pattern, 0.0, 4.0)
+    assert events[0].pitch == Pitch("C", 1, 4)
+    assert events[1].pitch == Pitch("C", 0, 5)
+    assert events[2].pitch == Pitch("C", -1, 4)
+    assert [e.start for e in events] == [0.0, 2.0, 3.0]
+    assert [e.duration for e in events] == [2.0, 1.0, 1.0]

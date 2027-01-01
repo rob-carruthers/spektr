@@ -1,17 +1,28 @@
 """Rhythm resolver for language."""
 
 import math
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 from spektr.language.parser import Group, NoteNode, RestNode, parse
 from spektr.language.tokenizer import tokenize
+from spektr.music.pitch import Pitch, parse_pitch, resolve_octaves
 
 
 @dataclass
 class Event:
-    """An event with pitch, start time and duration."""
+    """An event with unparsed/unresolved pitch, start time and duration."""
 
     pitch: str
+    start: float
+    duration: float
+
+
+@dataclass
+class PitchedEvent:
+    """An event with pitch, start time and duration."""
+
+    pitch: Pitch
     start: float
     duration: float
 
@@ -65,3 +76,15 @@ def make_events(pattern: str, start: float, pattern_duration: float) -> list[Eve
     tokens = tokenize(pattern)
     parsed = parse(tokens)
     return resolve_rhythm(parsed, start, pattern_duration)
+
+
+def resolve_event_pitches(events: Sequence[Event]) -> list[PitchedEvent]:
+    unresolved = [parse_pitch(e.pitch) for e in events]
+    resolved = resolve_octaves(unresolved)
+
+    return [PitchedEvent(r, e.start, e.duration) for e, r in zip(events, resolved, strict=True)]
+
+
+def make_pitched_events(pattern: str, start: float, pattern_duration: float) -> list[PitchedEvent]:
+    events = make_events(pattern, start, pattern_duration)
+    return resolve_event_pitches(events)
