@@ -100,21 +100,23 @@ def tokenize(pattern: str) -> list[Token]:
                 flush_note()
                 tokens.append(TieToken())
             case char if char.lower() in "abcdefg":
+                if current_note and char.lower() != "b":
+                    flush_note()
                 current_note += char
-            case char if char in "0123456789,'":
+            case char if char in "0123456789":
                 if not current_note:
                     msg = "No current note to append octave to"
                     raise ValueError(msg)
                 current_note += char
                 flush_note()
-            case char if char in "#s":
+            case char if char in ",'":
                 if not current_note:
-                    msg = "No current note to append sharp to"
+                    msg = "No current note to append octave to"
                     raise ValueError(msg)
                 current_note += char
-            case char if char == "-":
+            case char if char in "#s-b":
                 if not current_note:
-                    msg = "No current note to append flat to"
+                    msg = "No current note to append accidental to"
                     raise ValueError(msg)
                 current_note += char
             case item if item.isspace():
@@ -122,7 +124,6 @@ def tokenize(pattern: str) -> list[Token]:
             case _:
                 msg = f"Unexpected token: {char}"
                 raise ValueError(msg)
-
     if current_note:
         tokens.append(NoteToken(current_note))
 
