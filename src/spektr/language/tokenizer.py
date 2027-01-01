@@ -88,7 +88,7 @@ def tokenize(pattern: str) -> list[Token]:
                     raise ValueError(msg)
                 current_note += char
                 flush_note()
-            case char if char == "#":
+            case char if char in "#s":
                 if not current_note:
                     msg = "No current note to append sharp to"
                     raise ValueError(msg)
