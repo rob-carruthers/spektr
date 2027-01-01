@@ -58,7 +58,7 @@ class Pitch:
 
     @property
     def midi_number(self) -> int:
-        """The canonical midi number of this pitch."""
+        """The canonical MIDI number of this pitch."""
         return 12 + NOTE_OFFSETS[self.note] + (self.octave * 12) + self.accidental
 
     def hz(self, a4: float = 440.0) -> float:
