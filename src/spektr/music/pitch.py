@@ -11,6 +11,8 @@ from dataclasses import dataclass
 
 from spektr.music.constants import ACCIDENTALS, NOTE_OFFSETS
 
+NOTE_PATTERN = re.compile(r"^([A-Ga-g])([#sb-]*)([,']*)(\d)?$")
+
 
 def _validate_pitch(note: str, accidental: int) -> str:
     note = note.upper()
@@ -88,7 +90,7 @@ def parse_pitch(src: str) -> UnresolvedPitch:
         msg = f"Pitch string is too short: `{src}`"
         raise ValueError(msg)
 
-    parsed = re.match(r"^([A-Ga-g])([#sb-]*)([,']*)(\d)?$", src)
+    parsed = re.match(NOTE_PATTERN, src)
 
     if parsed is None:
         msg = f"No valid note found: `{src}`"
