@@ -52,6 +52,19 @@ class TieToken(Token):
     """Token representing a tied note."""
 
 
+@dataclass
+class OpenChordToken(Token):
+    """Token representing an opening of a chord group.
+
+    Notes within the chord group will sound simultaneously. Cannot be nested.
+    """
+
+
+@dataclass
+class CloseChordToken(Token):
+    """Token representing closing of a chord group."""
+
+
 def tokenize(pattern: str) -> list[Token]:
     """Convert a musical pattern string into a sequence of tokens."""
     tokens: list[Token] = []
@@ -77,6 +90,12 @@ def tokenize(pattern: str) -> list[Token]:
             case "]":
                 flush_note()
                 tokens.append(CloseGroupToken())
+            case "<":
+                flush_note()
+                tokens.append(OpenChordToken())
+            case ">":
+                flush_note()
+                tokens.append(CloseChordToken())
             case "~":
                 flush_note()
                 tokens.append(TieToken())

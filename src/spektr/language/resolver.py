@@ -4,7 +4,7 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from spektr.language.parser import Group, NoteNode, RestNode, parse
+from spektr.language.parser import ChordNode, Group, NoteNode, RestNode, parse
 from spektr.language.tokenizer import tokenize
 from spektr.music.pitch import Pitch, parse_pitch, resolve_octaves
 
@@ -56,6 +56,8 @@ def _resolve_into(group: Group, start: float, duration: float, events: list[Even
                     previous.duration += child_dur
                 else:
                     events.append(Event(item.pitch, current_position, child_dur))
+            case ChordNode():
+                events.extend(Event(pitch, current_position, child_dur) for pitch in item.pitches)
             case RestNode():
                 pass
             case _:

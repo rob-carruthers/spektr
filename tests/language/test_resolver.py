@@ -69,3 +69,42 @@ def test_make_pitched_events() -> None:
     assert events[2].pitch == Pitch("C", -1, 4)
     assert [e.start for e in events] == [0.0, 2.0, 3.0]
     assert [e.duration for e in events] == [2.0, 1.0, 1.0]
+
+
+def test_resolve_chord() -> None:
+    pattern = "<C4 E4>"
+    events = make_pitched_events(pattern, 0.0, 4.0)
+    assert events[0].pitch == Pitch("C", 0, 4)
+    assert events[1].pitch == Pitch("E", 0, 4)
+    assert events[0].start == events[1].start == 0.0
+    assert events[0].duration == events[1].duration == 4.0
+
+
+def test_resolve_note_and_chord() -> None:
+    pattern = "D4 <C4 E4>"
+    events = make_pitched_events(pattern, 0.0, 4.0)
+    assert events[0].pitch == Pitch("D", 0, 4)
+    assert events[1].pitch == Pitch("C", 0, 4)
+    assert events[2].pitch == Pitch("E", 0, 4)
+    assert events[0].start == 0.0
+    assert events[0].duration == 2.0
+    assert events[1].start == events[2].start == 2.0
+    assert events[1].duration == events[2].duration == 2.0
+
+
+def test_chord_octave_resolution() -> None:
+    pattern = "D4 <C E'> D D"
+    events = make_pitched_events(pattern, 0.0, 4.0)
+    assert events[0].pitch == Pitch("D", 0, 4)
+    assert events[1].pitch == Pitch("C", 0, 4)
+    assert events[2].pitch == Pitch("E", 0, 5)
+    assert events[3].pitch == Pitch("D", 0, 5)
+    assert events[4].pitch == Pitch("D", 0, 5)
+
+
+def test_chord_in_nested_group() -> None:
+    events = make_pitched_events("[D4 <C E'>]", 0.0, 4.0)
+    assert events[0].start == 0.0
+    assert events[0].duration == 2.0
+    assert events[1].start == events[2].start == 2.0
+    assert events[1].duration == events[2].duration == 2.0

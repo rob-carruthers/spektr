@@ -1,6 +1,6 @@
 import pytest
 
-from spektr.language.parser import Group, NoteNode, RestNode, parse
+from spektr.language.parser import ChordNode, Group, NoteNode, RestNode, parse
 from spektr.language.tokenizer import Token, tokenize
 
 
@@ -122,3 +122,46 @@ def test_value_error_on_erroneous_repeat() -> None:
     tokens: list[Token] = tokenize(".")
     with pytest.raises(ValueError, match="Repeat attempted with no previous note"):
         parse(tokens)
+
+
+def test_value_error_on_empty_chord() -> None:
+    tokens: list[Token] = tokenize("<>")
+    with pytest.raises(ValueError, match="Empty chord"):
+        parse(tokens)
+
+
+def test_value_error_on_unclosed_chord() -> None:
+    tokens: list[Token] = tokenize("<C4")
+    with pytest.raises(ValueError, match="Unclosed chord"):
+        parse(tokens)
+
+
+def test_value_error_on_unopened_chord() -> None:
+    tokens: list[Token] = tokenize("C4>")
+    with pytest.raises(ValueError, match="Close chord encountered without opening chord"):
+        parse(tokens)
+
+
+def test_value_error_on_nested_chord() -> None:
+    tokens: list[Token] = tokenize("<C4 <E4 G4>>")
+    with pytest.raises(ValueError, match="Only notes are allowed inside chords"):
+        parse(tokens)
+
+
+def test_chord_parse() -> None:
+    tokens = tokenize("<C4 E4>")
+    result = parse(tokens)
+    assert result.children == [ChordNode(["C4", "E4"])]
+
+
+def test_singleton_chord_parse() -> None:
+    tokens = tokenize("<C4>")
+    result = parse(tokens)
+    assert result.children == [ChordNode(["C4"])]
+
+
+def test_group_chord_parse() -> None:
+    tokens = tokenize("[C4 <C4 E4>]")
+    result = parse(tokens)
+    assert isinstance(result.children[0], Group)
+    assert result.children[0].children == [NoteNode("C4"), ChordNode(["C4", "E4"])]

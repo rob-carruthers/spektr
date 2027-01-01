@@ -7,7 +7,7 @@ from spektr.language.parser import (
     RestToken,
     TieToken,
 )
-from spektr.language.tokenizer import tokenize
+from spektr.language.tokenizer import CloseChordToken, OpenChordToken, tokenize
 
 
 def test_tokenize_empty_input() -> None:
@@ -90,6 +90,48 @@ def test_tokenize_tied_note() -> None:
     assert isinstance(tokens[2], NoteToken)
 
 
+def test_tokenize_chord() -> None:
+    tokens = tokenize("<C4 D4>")
+
+    assert isinstance(tokens[0], OpenChordToken)
+    assert tokens[1] == NoteToken("C4")
+    assert tokens[2] == NoteToken("D4")
+    assert isinstance(tokens[3], CloseChordToken)
+
+
+def test_tokenize_single_note_chord() -> None:
+    tokens = tokenize("<C4>")
+
+    assert isinstance(tokens[0], OpenChordToken)
+    assert tokens[1] == NoteToken("C4")
+    assert isinstance(tokens[2], CloseChordToken)
+
+
+def test_tokenize_chord_with_extra_whitespace() -> None:
+    tokens = tokenize("<  C4   D4  >")
+
+    assert tokens == [
+        OpenChordToken(),
+        NoteToken("C4"),
+        NoteToken("D4"),
+        CloseChordToken(),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("pattern", "expected"),
+    [
+        ("Db4", "Db4"),
+        ("F,,", "F,,"),
+        ("E''", "E''"),
+        ("C' D", "C'"),
+    ],
+)
+def test_tokenize_pitch_suffixes(pattern: str, expected: str) -> None:
+    tokens = tokenize(pattern)
+    assert tokens[0] == NoteToken(expected)
+
+
 @pytest.mark.parametrize("invalid", ["!", "£", "H", "J"])
 def test_tokenizer_raises_on_unexpected(invalid: str) -> None:
     with pytest.raises(ValueError, match=f"Unexpected token: {invalid}"):
@@ -102,10 +144,10 @@ def test_tokenize_octave_without_note() -> None:
 
 
 def test_tokenize_sharp_without_note() -> None:
-    with pytest.raises(ValueError, match="No current note to append sharp to"):
+    with pytest.raises(ValueError, match="No current note to append accidental to"):
         tokenize("#")
 
 
 def test_tokenize_flat_without_note() -> None:
-    with pytest.raises(ValueError, match="No current note to append flat to"):
+    with pytest.raises(ValueError, match="No current note to append accidental to"):
         tokenize("-")
