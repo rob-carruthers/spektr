@@ -88,7 +88,7 @@ def parse_pitch(src: str) -> UnresolvedPitch:
         msg = f"Pitch string is too short: `{src}`"
         raise ValueError(msg)
 
-    parsed = re.match(r"^([A-Ga-g])([#-]*)([,']*)(\d)?$", src)
+    parsed = re.match(r"^([A-Ga-g])([#sb-]*)([,']*)(\d)?$", src)
 
     if parsed is None:
         msg = f"No valid note found: `{src}`"

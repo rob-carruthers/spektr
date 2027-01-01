@@ -68,9 +68,13 @@ def test_unresolved_pitch_octave_offset(offset: int) -> None:
     [
         ("C", UnresolvedPitch("C", 0, 0)),
         ("C#", UnresolvedPitch("C", 1, 0)),
+        ("Cs", UnresolvedPitch("C", 1, 0)),
         ("C##", UnresolvedPitch("C", 2, 0)),
+        ("Css", UnresolvedPitch("C", 2, 0)),
         ("D-", UnresolvedPitch("D", -1, 0)),
+        ("Db", UnresolvedPitch("D", -1, 0)),
         ("D--", UnresolvedPitch("D", -2, 0)),
+        ("Dbb", UnresolvedPitch("D", -2, 0)),
         ("E'", UnresolvedPitch("E", 0, 1)),
         ("F,,", UnresolvedPitch("F", 0, -2)),
     ],
