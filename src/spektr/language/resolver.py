@@ -27,7 +27,7 @@ class PitchedEvent:
     duration: float
 
 
-def _resolve_into(group: Group, start: float, duration: float, events: list[Event]) -> None:
+def _resolve_into(group: Group, start: float, duration: float, events: list[Event]) -> None:  # noqa: C901
     if not group.children:
         return
 
