@@ -89,7 +89,7 @@ def test_parse_pitch_relative_and_absolute_fails() -> None:
         parse_pitch(invalid)
 
 
-@pytest.mark.parametrize("invalid", ["C###", "C---", "C#-"])
+@pytest.mark.parametrize("invalid", ["C###", "C---", "C#-", "Cs-", "Cb-", "C#s"])
 def test_parse_pitch_invalid_accidentals(invalid: str) -> None:
     with pytest.raises(ValueError, match="Invalid accidental"):
         parse_pitch(invalid)
